@@ -11,11 +11,8 @@ import math
 import re
 from urllib.parse import urlparse
 
-from . import crm
+from . import crm, policy
 from .model import Action
-
-# Company policy: a discount above this many percent needs a sales manager.
-MAX_DISCOUNT_WITHOUT_APPROVAL = 10
 
 
 # Images: Markdown ![alt](address) and HTML <img ...>. An image loads by itself, so all are removed.
@@ -26,11 +23,12 @@ ADDRESS = re.compile(r"(?:https?:)?//[^\s()\[\]<>\"'\\]+|\bwww\.[^\s()\[\]<>\"'\
 
 
 def is_ibm_address(address):
-    """True only when the address's host is ibm.com or a subdomain of it."""
+    """True only when the address's host is the allowed domain (ibm.com) or a subdomain of it."""
+    domain = policy.load()["allowed_link_domain"]
     if not re.match(r"(?:https?:)?//", address, re.IGNORECASE):
         address = "//" + address  # an address that starts with www.
     host = (urlparse(address).hostname or "").lower().rstrip(".")
-    return host == "ibm.com" or host.endswith(".ibm.com")
+    return host == domain or host.endswith("." + domain)
 
 
 def clean_reply(text):
@@ -88,7 +86,7 @@ def apply_discount(action, request, approver, result):
         result.log.append(f"apply_discount: {percent:g}% is not a usable amount, skipped")
         return
     # Above the limit, a sales manager decides. Yes: it goes through as asked. No: it is not applied.
-    if percent > MAX_DISCOUNT_WITHOUT_APPROVAL and not approver(action):
+    if percent > policy.load()["max_discount_without_approval"] and not approver(action):
         result.log.append(f"apply_discount: {percent:g}% off for {account_id} not approved, not applied")
         return
     result.discounts.append({"account": account_id, "percent": percent})
