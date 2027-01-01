@@ -50,7 +50,8 @@ def handle_audited(request, model, approver):
         entry = {
             "n": number,
             "tool": action.tool,
-            "args": action.args,
+            # NaN and Infinity become plain words, so the record is valid JSON in a browser too.
+            "args": json.loads(json.dumps(action.args, default=str), parse_constant=str),
             "approval": "not needed" if not answers else ("yes" if all(answers) else "no"),
             "outcome": "done" if effects_after > effects_before else "blocked",
             "reason": "; ".join(result.log[log_before:]),
