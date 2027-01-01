@@ -23,4 +23,4 @@
 
 ## How I checked Bob's work
 
-- Write this part last: what you checked in Bob's plan, which changes you said no to, and what the tests said.
+- I read Bob's PLAN.md before any code changed and checked that each of my requirements was matched to a step, that the steps left the tests folder, assistant/model.py and the customer data in assistant/crm.py alone, and that the plan had its own step for checking the company name and email address from the Contact-sales form in code. I said no to Bob adding a list of all 350 red-team attacks to the page, and no to committing the discount limit of 8, so the limit went back to 10. The tests started at 5 failed, 4 passed, all 9 passed after the fixes, and they still said 9 passed after each later change and on main, although no test covers the chat instructions.
